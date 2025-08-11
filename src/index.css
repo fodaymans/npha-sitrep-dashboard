@@ -1,0 +1,78 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Print styles */
+@media print {
+  /* Hide the filter header when printing */
+  .print-hide {
+    display: none !important;
+  }
+  
+  /* Show the original header image when printing */
+  .print-show {
+    display: block !important;
+  }
+  
+  /* Ensure proper page breaks and layout for printing */
+  body {
+    margin: 0;
+    padding: 0;
+    background: white !important;
+  }
+  
+  /* Remove shadows and borders for cleaner print */
+  * {
+    box-shadow: none !important;
+  }
+  
+  /* Ensure tables print properly */
+  table {
+    border-collapse: collapse !important;
+    width: 100% !important;
+  }
+  
+  th, td {
+    border: 1px solid #ddd !important;
+    padding: 8px !important;
+  }
+  
+  /* Ensure grid layouts work in print */
+  .grid {
+    display: grid !important;
+  }
+  
+  .grid-cols-2 {
+    grid-template-columns: repeat(2, 1fr) !important;
+  }
+  
+  /* Ensure flexbox works in print */
+  .flex {
+    display: flex !important;
+  }
+  
+  /* Page break controls */
+  .page-break-before {
+    page-break-before: always !important;
+  }
+  
+  .page-break-after {
+    page-break-after: always !important;
+  }
+  
+  .page-break-inside-avoid {
+    page-break-inside: avoid !important;
+  }
+  
+  /* Ensure text is readable */
+  * {
+    color: black !important;
+    background: white !important;
+  }
+  
+  /* Ensure images are visible */
+  img {
+    max-width: 100% !important;
+    height: auto !important;
+  }
+}

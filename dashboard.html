@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NPHA Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <style>
+        @media print {
+            .no-print { display: none !important; }
+            body { margin: 0; padding: 20px; }
+            .bg-white { background-color: white !important; }
+            .shadow { box-shadow: none !important; }
+            .rounded-lg { border-radius: 0 !important; }
+        }
+        .print-show { display: none; }
+        @media print {
+            .print-show { display: block !important; }
+            .print-hide { display: none !important; }
+        }
+        .print-header {
+            display: none;
+            text-align: center;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #1e40af;
+        }
+        .print-header-image {
+            width: 100%;
+            height: auto;
+            max-height: 200px;
+            object-fit: cover;
+            margin-bottom: 20px;
+        }
+        @media print {
+            .print-header {
+                display: block !important;
+            }
+        }
+    </style>
+</head>
+<body class="bg-white min-h-screen p-4">
+    <!-- Print Header (shown only when printing) -->
+    <div class="print-header">
+        <img src="NPHA_header.jpg" alt="NPHA Header" class="print-header-image">
+        <div class="text-center mb-6">
+            <h2 class="text-3xl font-bold text-blue-800 mb-2">COVID-19 Situational Report (SITREP)</h2>
+            <p class="text-xl text-gray-700">SitRep_150 - <span id="printDate"></span></p>
+        </div>
+        <div class="text-center text-sm text-gray-600 mb-4">
+            <p>Generated on: <span id="printGeneratedDate"></span></p>
+        </div>
+    </div>
+
+    <!-- Header -->
+    <div class="bg-white border-b border-gray-200 mb-4 print-hide">
+        <div class="max-w-7xl mx-auto px-4 py-3">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-3">
+                    <img src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDgiIGhlaWdodD0iNDgiIHZpZXdCb3g9IjAgMCA0OCA0OCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHJlY3Qgd2lkdGg9IjQ4IiBoZWlnaHQ9IjQ4IiByeD0iOCIgZmlsbD0iIzFlNDBhZiIvPgo8cGF0aCBkPSJNMTIgMjRMMjAgMzJMMzYgMTYiIHN0cm9rZT0id2hpdGUiIHN0cm9rZS13aWR0aD0iMyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+Cjwvc3ZnPgo=" alt="NPHA Logo" class="w-12 h-12 object-contain">
+                    <div class="text-2xl font-bold text-gray-800">NPHA</div>
+                </div>
+                
+                <div class="flex items-center space-x-4">
+                    <div class="flex flex-col">
+                        <label class="text-sm font-medium text-gray-700 mb-1">Start Date *</label>
+                        <div class="relative">
+                            <input type="date" value="2025-06-10" class="w-32 px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            <div class="absolute right-2 top-2 text-gray-400">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="flex flex-col">
+                        <label class="text-sm font-medium text-gray-700 mb-1">End Date *</label>
+                        <div class="relative">
+                            <input type="date" value="2025-08-05" class="w-32 px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            <div class="absolute right-2 top-2 text-gray-400">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                                </svg>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="flex flex-col">
+                        <label class="text-sm font-medium text-gray-700 mb-1">Select SitRep *</label>
+                        <select value="SitRep_149" class="w-32 px-3 py-2 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            <option value="SitRep_149">SitRep_149</option>
+                            <option value="SitRep_150">SitRep_150</option>
+                        </select>
+                    </div>
+                    
+                    <div class="flex space-x-2">
+                        <button class="bg-blue-600 text-white px-4 py-2 rounded-md text-sm font-medium hover:bg-blue-700 transition-colors">
+                            Search
+                        </button>
+                        <button class="bg-teal-600 text-white px-4 py-2 rounded-md text-sm font-medium hover:bg-teal-700 transition-colors flex items-center space-x-1">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path>
+                            </svg>
+                            <span>Print</span>
+                        </button>
+                        <button class="bg-green-600 text-white px-4 py-2 rounded-md text-sm font-medium hover:bg-green-700 transition-colors">
+                            Export
+                        </button>
+                    </div>
+                    
+                    <div class="flex items-center space-x-2">
+                        <div class="w-8 h-8 bg-gradient-to-br from-yellow-400 to-brown-600 rounded-full flex items-center justify-center">
+                            <svg class="w-5 h-5 text-white" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd"></path>
+                            </svg>
+                        </div>
+                        <span class="text-sm font-medium text-gray-800">mkamara</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Outbreak Table -->
+    <div class="w-full mb-4">
+        <div class="bg-blue-800 text-white p-4 flex justify-between items-center">
+            <h2 class="text-xl font-bold">COVID-19 Situational Report (SITREP)</h2>
+            <span class="text-xl font-bold">SitRep_150</span>
+        </div>
+        <div class="border border-gray-300">
+            <div class="grid grid-cols-4 border-b border-gray-300 bg-white">
+                <div class="p-3 font-semibold text-gray-700 border-r border-gray-300">Outbreak Name</div>
+                <div class="p-3 text-gray-700 border-r border-gray-300">MPOX</div>
+                <div class="p-3 font-semibold text-gray-700 border-r border-gray-300">Country affected</div>
+                <div class="p-3 text-gray-700">Sierra Leone</div>
+            </div>
+            <div class="grid grid-cols-4 border-b border-gray-300 bg-gray-50">
+                <div class="p-3 font-semibold text-gray-700 border-r border-gray-300">Date & Time of report</div>
+                <div class="p-3 text-gray-700 border-r border-gray-300">15th December 2024</div>
+                <div class="p-3 font-semibold text-gray-700 border-r border-gray-300">Investigation start date</div>
+                <div class="p-3 text-gray-700">20th December 2024</div>
+            </div>
+            <div class="grid grid-cols-4 border-b border-gray-300 bg-white">
+                <div class="p-3 font-semibold text-gray-700 border-r border-gray-300">Prepared by</div>
+                <div class="p-3 text-gray-700 border-r border-gray-300">Incident Manager – Dr Sarah Johnson</div>
+                <div class="p-3 font-semibold text-gray-700 border-r border-gray-300"></div>
+                <div class="p-3 text-gray-700"></div>
+            </div>
+            <div class="grid grid-cols-4 border-b border-gray-300 bg-gray-50">
+                <div class="p-3 font-semibold text-gray-700 border-r border-gray-300">Status (activation level)</div>
+                <div class="p-3 text-gray-700 border-r border-gray-300">Level 2</div>
+                <div class="p-3 font-semibold text-gray-700 border-r border-gray-300">Activation date</div>
+                <div class="p-3 text-gray-700">22nd December 2025</div>
+            </div>
+            <div class="grid grid-cols-4 bg-white">
+                <div class="p-3 font-semibold text-gray-700 border-r border-gray-300">Frequency of report</div>
+                <div class="p-3 text-gray-700 border-r border-gray-300">Daily</div>
+                <div class="p-3 font-semibold text-gray-700 border-r border-gray-300"></div>
+                <div class="p-3 text-gray-700"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Cases Table -->
+    <div class="bg-white rounded-lg shadow-md p-4 mb-6">
+        <table class="w-full border border-gray-200 text-sm">
+            <thead class="bg-blue-800 text-white">
+                <tr>
+                    <th class="p-3 text-center font-medium">Cases</th>
+                    <th class="p-3 text-center font-medium">Suspected</th>
+                    <th class="p-3 text-center font-medium">Confirmed</th>
+                    <th class="p-3 text-center font-medium">Death</th>
+                    <th class="p-3 text-center font-medium">Recovery</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr class="border-b bg-white">
+                    <td class="p-3 font-medium text-left">New</td>
+                    <td class="p-3 text-center">1,250</td>
+                    <td class="p-3 text-center">3,420</td>
+                    <td class="p-3 text-center">45</td>
+                    <td class="p-3 text-center">1,890</td>
+                </tr>
+                <tr class="border-b bg-blue-50">
+                    <td class="p-3 font-medium text-left">Cumulative</td>
+                    <td class="p-3 text-center">15,800</td>
+                    <td class="p-3 text-center">28,400</td>
+                    <td class="p-3 text-center">306</td>
+                    <td class="p-3 text-center">425</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Highlights and Stats Cards Grid -->
+    <div class="grid grid-cols-2 gap-4 mt-6">
+        <div>
+            <div class="border p-8 text-sm">
+                <h3 class="font-bold mb-2">Highlights</h3>
+                <ul class="list-disc pl-5 space-y-1">
+                    <li>Currently, <strong>5,188</strong> patients are on admission in various facilities across the affected districts with PTS Isolation and Treatment facility admitting <strong>0%</strong> of the cases</li>
+                    <li><strong>24,980</strong> New confirmed cases were reported from 4 districts: Bombali District (817), Kenema District (2,338), Port Loko District (8,542), Western Area Urban District (13,283)</li>
+                    <li>Cumulatively, there are:
+                        <ul class="list-disc pl-5 mt-1 space-y-1">
+                            <li><strong>24,980</strong> confirmed cases</li>
+                            <li>25 deaths (CFR 0.6%)</li>
+                            <li>4% are under 15 years old</li>
+                            <li>0.9% (15/1,754*) pregnant women (*child bearing age)</li>
+                        </ul>
+                    </li>
+                    <li><strong>8,612</strong> contacts line-listed and in DHIS II</li>
+                    <li><strong>8,328</strong> completed 21 days monitoring since last exposure</li>
+                </ul>
+            </div>
+        </div>
+        <div>
+            <!-- Stats Cards -->
+            <div class="bg-white rounded-lg shadow-md p-2">
+                <div class="grid grid-cols-2 gap-4 mb-6">
+                    <div class="bg-green-500 text-white p-2 text-center rounded-lg">
+                        <p class="text-2xl font-bold">36</p>
+                        <p class="text-sm">Active Cases</p>
+                    </div>
+                    <div class="bg-yellow-400 text-black p-2 text-center rounded-lg">
+                        <p class="text-2xl font-bold">7.9%</p>
+                        <p class="text-sm">CFR</p>
+                    </div>
+                </div>
+
+                <div class="space-y-3">
+                    <div class="flex justify-between items-center py-2 border-b border-gray-200">
+                        <span class="text-gray-700">Confirmed Cases (Total)</span>
+                        <span class="text-gray-600">24,980 (M: NA / F: NA)</span>
+                    </div>
+                    <div class="flex justify-between items-center py-2 border-b border-gray-200">
+                        <span class="text-gray-700">Recoveries</span>
+                        <span class="text-gray-600">236</span>
+                    </div>
+                    <div class="flex justify-between items-center py-1 border-b border-gray-200">
+                        <span class="text-gray-700">Vaccinated (Total)</span>
+                        <span class="text-gray-600">37,941 (M: NA / F: NA)</span>
+                    </div>
+                    <div class="flex justify-between items-center py-1 border-b border-gray-200">
+                        <span class="text-gray-700">Healthcare Workers</span>
+                        <span class="text-gray-600">12,288</span>
+                    </div>
+                    <div class="flex justify-between items-center py-1 border-b border-gray-200">
+                        <span class="text-gray-700">Contacts</span>
+                        <span class="text-gray-600">12,288</span>
+                    </div>
+                    <div class="flex justify-between items-center py-1 border-b border-gray-200">
+                        <span class="text-gray-700">High-risk groups</span>
+                        <span class="text-gray-600">NA</span>
+                    </div>
+                    <div class="flex justify-between items-center py-1">
+                        <span class="text-gray-700">Age Group 15-24</span>
+                        <span class="text-gray-600">NA</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts Row -->
+    <div class="grid grid-cols-2 gap-4 mt-4">
+        <div class="col-span-2 flex justify-between space-x-4">
+            <div class="flex-1">
+                <!-- District Cases Chart -->
+                <div class="bg-white p-4 rounded-lg shadow">
+                    <h3 class="text-lg font-semibold text-gray-800 mb-4">District Confirmed Cases</h3>
+                    <div class="h-64">
+                        <canvas id="districtChart"></canvas>
+                    </div>
+                </div>
+            </div>
+            <div class="flex-1">
+                <!-- Weekly Cases Chart -->
+                <div class="bg-white p-4 rounded-lg shadow">
+                    <h3 class="text-lg font-semibold text-gray-800 mb-4">Weekly Cases Trend</h3>
+                    <div class="h-64">
+                        <canvas id="weeklyChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="flex space-x-4 col-span-2 mt-4">
+            <div class="flex-1">
+                <!-- Age Group Chart -->
+                <div class="bg-white p-4 rounded-lg shadow">
+                    <h3 class="text-lg font-semibold text-gray-800 mb-4">Age Group Distribution</h3>
+                    <div class="h-64">
+                        <canvas id="ageGroupChart"></canvas>
+                    </div>
+                </div>
+            </div>
+            <div class="flex-1">
+                <!-- Gender Chart -->
+                <div class="bg-white p-4 rounded-lg shadow">
+                    <h3 class="text-lg font-semibold text-gray-800 mb-4">Gender Distribution</h3>
+                    <div class="h-64">
+                        <canvas id="genderChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Activity Sections -->
+    <div class="bg-white rounded-lg shadow-md p-4 mb-6">
+        <h2 class="text-xl font-bold text-gray-800 mb-4">Activity Sections</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <!-- Surveillance -->
+            <div class="border rounded-lg shadow-sm overflow-hidden">
+                <div class="bg-blue-500 text-white p-3 font-semibold text-center">
+                    Surveillance
+                </div>
+                <div class="p-4 bg-white">
+                    <ul class="list-disc pl-5 space-y-1 text-sm text-gray-700">
+                        <li>Ongoing monitoring of RRTs and SURGE (FETP graduates) staff deployed across the country to support district response activities</li>
+                        <li>70.5% of backlog data entry into DHIS II completed.</li>
+                        <li>Ongoing case investigation, contact tracing, line listing and contact monitoring</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Case management and psychosocial -->
+            <div class="border rounded-lg shadow-sm overflow-hidden">
+                <div class="bg-blue-500 text-white p-3 font-semibold text-center">
+                    Case management and psychosocial
+                </div>
+                <div class="p-4 bg-white">
+                    <ul class="list-disc pl-5 space-y-1 text-sm text-gray-700">
+                        <li>Officially opened the MSF supported 50 beds treatment facility at Calaba Town</li>
+                        <li>Trained additional health workers on the revised case management guidelines</li>
+                        <li>Updated the homecare guidelines on mpox</li>
+                        <li>Ongoing engagement with district and facility case management teams</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Laboratory -->
+            <div class="border rounded-lg shadow-sm overflow-hidden">
+                <div class="bg-blue-500 text-white p-3 font-semibold text-center">
+                    Laboratory
+                </div>
+                <div class="p-4 bg-white">
+                    <ul class="list-disc pl-5 space-y-1 text-sm text-gray-700">
+                        <li>Ongoing testing of suspected Mpox cases in eight (8) functional testing sites</li>
+                        <li>Ongoing engagement with Partners to activate the Port Loko testing site for mpox</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Risk Communication and Community Engagement (RCCE) -->
+            <div class="border rounded-lg shadow-sm overflow-hidden">
+                <div class="bg-blue-500 text-white p-3 font-semibold text-center">
+                    Risk Communication and Community Engagement (RCCE)
+                </div>
+                <div class="p-4 bg-white">
+                    <ul class="list-disc pl-5 space-y-1 text-sm text-gray-700">
+                        <li>Radio discussion on Mpox conducted in Kailahun</li>
+                        <li>Utilization of the sound truck awareness on Mpox</li>
+                        <li>Engagement of hotspot communities - WA, Kailahun & Port Loko</li>
+                        <li>Orientation of schools and institutions</li>
+                        <li>Promotion of mpox prevention messages during the Jummah prayers</li>
+                        <li>Completion of the deployment of youth mobilizers in WA</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- IPC -->
+            <div class="border rounded-lg shadow-sm overflow-hidden">
+                <div class="bg-blue-500 text-white p-3 font-semibold text-center">
+                    IPC
+                </div>
+                <div class="p-4 bg-white">
+                    <ul class="list-disc pl-5 space-y-1 text-sm text-gray-700">
+                        <li>Delivered IPC training to clinical and non-clinical staff earmarked for work at the MSF supported Calaba Town mpox treatment centre</li>
+                        <li>Routine IPC assessment at mpox treatment centres</li>
+                        <li>Decontamination of homes of confirmed mpox cases and ambulances.</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Point of Entry (PoE) -->
+            <div class="border rounded-lg shadow-sm overflow-hidden">
+                <div class="bg-blue-500 text-white p-3 font-semibold text-center">
+                    Point of Entry (PoE)
+                </div>
+                <div class="p-4 bg-white">
+                    <ul class="list-disc pl-5 space-y-1 text-sm text-gray-700">
+                        <li>Ongoing screening of incoming and outgoing travelers, including temperature checks and symptom assessments at all manned PoEs.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Challenges and Next Steps -->
+    <div class="bg-white rounded-lg shadow-md p-4 mb-6">
+        <h2 class="text-xl font-bold text-gray-800 mb-4">Challenges & Next Steps</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <!-- Challenges -->
+            <div class="border rounded-lg shadow-sm overflow-hidden">
+                <div class="bg-red-500 text-white p-3 font-semibold text-center">
+                    Challenges
+                </div>
+                <div class="p-4 bg-white">
+                    <ul class="list-disc pl-5 space-y-1 text-sm text-gray-700">
+                        <li>Low compliance for admission into newly setup treatment facilities</li>
+                        <li>Inadequate funds to fully implement the mpox Incident Action Plan</li>
+                        <li>IJIDJ</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Next Steps -->
+            <div class="border rounded-lg shadow-sm overflow-hidden">
+                <div class="bg-blue-500 text-white p-3 font-semibold text-center">
+                    Next Step
+                </div>
+                <div class="p-4 bg-white">
+                    <ul class="list-disc pl-5 space-y-1 text-sm text-gray-700">
+                        <li>Train ten (10) Laboratory staff in Bioinformatics and Genomic data analysis.</li>
+                        <li>Develop and distribute a Proficiency Testing (PT) panel to support inter-laboratory comparison and quality assurance for Mpox diagnostic testing</li>
+                        <li>Continue in-country sequencing of mpox samples.</li>
+                        <li>Training of DHMT RRTS, chiefdom supervisors, hospital surveillance officers (HSOs) in eight (8) high burden districts.</li>
+                        <li>Second set of CLA cascade to CHW at ward level in WAU continues- 9th to 11th June 2025</li>
+                        <li>1 New Next</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Activity Gallery -->
+    <div class="bg-white rounded-lg shadow-md p-4 mb-6">
+        <h2 class="text-xl font-bold text-gray-800 mb-4 text-center">Activity Gallery</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <!-- Image 1 -->
+            <div class="border rounded-lg shadow-sm overflow-hidden">
+                <div class="bg-gray-200 h-48 flex flex-col items-center justify-center">
+                    <svg class="w-16 h-16 text-gray-500 mb-2" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M4 3a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V5a2 2 0 00-2-2H4zm12 12H4l4-8 3 6 2-4 3 6z" clip-rule="evenodd"></path>
+                    </svg>
+                    <p class="text-gray-600 font-medium">Image 1</p>
+                </div>
+                <div class="p-4 bg-white">
+                    <p class="text-sm text-gray-700">Executive Director NPHA receives ECOWAS Regional Director for Surveillance & Disease Control</p>
+                </div>
+            </div>
+
+            <!-- Image 2 -->
+            <div class="border rounded-lg shadow-sm overflow-hidden">
+                <div class="bg-gray-200 h-48 flex flex-col items-center justify-center">
+                    <svg class="w-16 h-16 text-gray-500 mb-2" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M4 3a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V5a2 2 0 00-2-2H4zm12 12H4l4-8 3 6 2-4 3 6z" clip-rule="evenodd"></path>
+                    </svg>
+                    <p class="text-gray-600 font-medium">Image 2</p>
+                </div>
+                <div class="p-4 bg-white">
+                    <p class="text-sm text-gray-700">Executive Director NPHA receives ECOWAS Regional Director for Surveillance & Disease Control</p>
+                </div>
+            </div>
+
+            <!-- Image 3 -->
+            <div class="border rounded-lg shadow-sm overflow-hidden">
+                <div class="bg-gray-200 h-48 flex flex-col items-center justify-center">
+                    <svg class="w-16 h-16 text-gray-500 mb-2" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M4 3a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V5a2 2 0 00-2-2H4zm12 12H4l4-8 3 6 2-4 3 6z" clip-rule="evenodd"></path>
+                    </svg>
+                    <p class="text-gray-600 font-medium">Image 3</p>
+                </div>
+                <div class="p-4 bg-white">
+                    <p class="text-sm text-gray-700">ECOWAS Regional Director for Surveillance & Disease Control interfaces with WHO & RCCE Pillar</p>
+                </div>
+            </div>
+
+            <!-- Image 4 -->
+            <div class="border rounded-lg shadow-sm overflow-hidden">
+                <div class="bg-gray-200 h-48 flex flex-col items-center justify-center">
+                    <svg class="w-16 h-16 text-gray-500 mb-2" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M4 3a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V5a2 2 0 00-2-2H4zm12 12H4l4-8 3 6 2-4 3 6z" clip-rule="evenodd"></path>
+                    </svg>
+                    <p class="text-gray-600 font-medium">Image 4</p>
+                </div>
+                <div class="p-4 bg-white">
+                    <p class="text-sm text-gray-700">ECOWAS Regional Director for Surveillance & Disease Control interfaces with WHO & RCCE Pillar</p>
+                </div>
+            </div>
+
+            <!-- Image 5 -->
+            <div class="border rounded-lg shadow-sm overflow-hidden">
+                <div class="bg-gray-200 h-48 flex flex-col items-center justify-center">
+                    <svg class="w-16 h-16 text-gray-500 mb-2" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M4 3a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V5a2 2 0 00-2-2H4zm12 12H4l4-8 3 6 2-4 3 6z" clip-rule="evenodd"></path>
+                    </svg>
+                    <p class="text-gray-600 font-medium">Image 5</p>
+                </div>
+                <div class="p-4 bg-white">
+                    <p class="text-sm text-gray-700">ECOWAS Regional Director for Surveillance & Disease Control visits Jui Testing Labs 10th June 2025</p>
+                </div>
+            </div>
+
+            <!-- Image 6 -->
+            <div class="border rounded-lg shadow-sm overflow-hidden">
+                <div class="bg-gray-200 h-48 flex flex-col items-center justify-center">
+                    <svg class="w-16 h-16 text-gray-500 mb-2" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M4 3a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V5a2 2 0 00-2-2H4zm12 12H4l4-8 3 6 2-4 3 6z" clip-rule="evenodd"></path>
+                    </svg>
+                    <p class="text-gray-600 font-medium">Image 6</p>
+                </div>
+                <div class="p-4 bg-white">
+                    <p class="text-sm text-gray-700">ECOWAS Regional Director for Surveillance & Disease Control visits Jui Testing Labs 10th June 2025</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="bg-gray-100 p-4 rounded-lg text-center text-sm text-gray-600">
+        <p>Generated on: <span id="currentDate"></span></p>
+        <p>National Public Health Agency (NPHA) - Sierra Leone</p>
+    </div>
+
+    <script>
+        // Set current date
+        const currentDate = new Date().toLocaleDateString('en-US', {
+            year: 'numeric',
+            month: 'long',
+            day: 'numeric'
+        });
+        const generatedDate = new Date().toLocaleDateString('en-US', {
+            year: 'numeric',
+            month: 'long',
+            day: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit'
+        });
+        document.getElementById('currentDate').textContent = currentDate;
+        document.getElementById('printDate').textContent = currentDate;
+        document.getElementById('printGeneratedDate').textContent = generatedDate;
+
+        // Print functionality
+        document.querySelector('button').addEventListener('click', function() {
+            if (this.textContent.includes('Print')) {
+                window.print();
+            }
+        });
+
+        // Dynamic data updates (you can modify these values)
+        const dashboardData = {
+            activeCases: 36,
+            cfr: 7.9,
+            confirmedCases: {
+                total: 24980,
+                male: null,
+                female: null
+            },
+            recoveries: 236,
+            vaccinated: {
+                total: 37941,
+                male: null,
+                female: null
+            },
+            healthcareWorkers: 12288,
+            contacts: 12288,
+            highRiskGroups: null,
+            ageGroup15to24: null
+        };
+
+        // Function to update numbers dynamically
+        function updateNumbers() {
+            // Update active cases
+            document.querySelector('.bg-green-500 .text-2xl').textContent = dashboardData.activeCases;
+            
+            // Update CFR
+            document.querySelector('.bg-yellow-400 .text-2xl').textContent = dashboardData.cfr + '%';
+            
+            // Update recoveries
+            document.querySelector('.text-gray-600').textContent = dashboardData.recoveries.toLocaleString();
+        }
+
+        // Dummy data for charts
+        const chartData = {
+            // District data
+            districts: {
+                labels: ['Western Area Urban', 'Western Area Rural', 'Port Loko', 'Kenema', 'Bombali', 'Kono', 'Bo', 'Tonkolili'],
+                confirmed: [2376, 809, 150, 101, 234, 66, 70, 44],
+                newCases: [8, 10, 0, 0, 1, 1, 0, 1]
+            },
+            
+            // Weekly data
+            weekly: {
+                labels: ['WK 1', 'WK 2', 'WK 3', 'WK 4', 'WK 5', 'WK 6', 'WK 7', 'WK 8', 'WK 9'],
+                confirmed: [91, 44, 82, 53, 29, 42, 38, 22, 70],
+                suspected: [50, 21, 35, 81, 58, 134, 101, 112, 98],
+                total: [141, 65, 117, 134, 87, 176, 139, 134, 168]
+            },
+            
+            // Age group data
+            ageGroups: {
+                labels: ['0-4', '5-9', '10-14', '15-19', '20-24', '25-29', '30-34', '35-39', '40-44', '45+'],
+                cases: [20, 40, 60, 170, 530, 720, 550, 330, 270, 150]
+            },
+            
+            // Gender data
+            gender: {
+                labels: ['Male', 'Female'],
+                values: [52, 48],
+                colors: ['#3b82f6', '#f97316']
+            }
+        };
+
+        // Initialize charts
+        function initializeCharts() {
+            // District Chart (Bar Chart)
+            const districtCtx = document.getElementById('districtChart').getContext('2d');
+            new Chart(districtCtx, {
+                type: 'bar',
+                data: {
+                    labels: chartData.districts.labels,
+                    datasets: [{
+                        label: 'Confirmed Cases',
+                        data: chartData.districts.confirmed,
+                        backgroundColor: '#1e40af',
+                        borderColor: '#1e40af',
+                        borderWidth: 1
+                    }, {
+                        label: 'New Cases',
+                        data: chartData.districts.newCases,
+                        backgroundColor: '#f59e0b',
+                        borderColor: '#f59e0b',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                    }
+                }
+            });
+
+            // Weekly Chart (Line Chart)
+            const weeklyCtx = document.getElementById('weeklyChart').getContext('2d');
+            new Chart(weeklyCtx, {
+                type: 'line',
+                data: {
+                    labels: chartData.weekly.labels,
+                    datasets: [{
+                        label: 'Confirmed Cases',
+                        data: chartData.weekly.confirmed,
+                        borderColor: '#ef4444',
+                        backgroundColor: 'rgba(239, 68, 68, 0.1)',
+                        tension: 0.1
+                    }, {
+                        label: 'Suspected Cases',
+                        data: chartData.weekly.suspected,
+                        borderColor: '#3b82f6',
+                        backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                        tension: 0.1
+                    }, {
+                        label: 'Total Cases',
+                        data: chartData.weekly.total,
+                        borderColor: '#10b981',
+                        backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                        tension: 0.1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                    }
+                }
+            });
+
+            // Age Group Chart (Bar Chart)
+            const ageGroupCtx = document.getElementById('ageGroupChart').getContext('2d');
+            new Chart(ageGroupCtx, {
+                type: 'bar',
+                data: {
+                    labels: chartData.ageGroups.labels,
+                    datasets: [{
+                        label: 'Cases',
+                        data: chartData.ageGroups.cases,
+                        backgroundColor: '#8b5cf6',
+                        borderColor: '#8b5cf6',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                    }
+                }
+            });
+
+            // Gender Chart (Doughnut Chart)
+            const genderCtx = document.getElementById('genderChart').getContext('2d');
+            new Chart(genderCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: chartData.gender.labels,
+                    datasets: [{
+                        data: chartData.gender.values,
+                        backgroundColor: chartData.gender.colors,
+                        borderWidth: 2,
+                        borderColor: '#ffffff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                        }
+                    }
+                }
+            });
+        }
+
+        // Initialize everything when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            updateNumbers();
+            initializeCharts();
+        });
+    </script>
+</body>
+</html> 
